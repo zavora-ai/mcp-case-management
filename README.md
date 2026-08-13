@@ -155,7 +155,7 @@ cargo build --release
 ```toml
 server_id = "mcp_case_management"
 display_name = "Case Management"
-version = "1.0.0"
+version = "1.1.0"
 domain = "operations"
 risk_level = "high"
 writes_allowed = "gated"
