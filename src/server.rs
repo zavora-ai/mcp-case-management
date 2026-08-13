@@ -142,7 +142,7 @@ pub struct CaseServer {
     pub store: Arc<CaseStore>,
 }
 
-#[tool_router(server_handler)]
+#[tool_router]
 impl CaseServer {
     #[tool(description = "Create a case (investigation, complaint, dispute, deviation, or incident). Returns the new case id, status, SLA policy, and clocks.")]
     fn create_case(&self, Parameters(i): Parameters<CreateCaseInput>) -> String {
@@ -429,4 +429,11 @@ impl HealthCheck for CaseServer {
     async fn check_health(&self) -> HealthStatus {
         HealthStatus { healthy: true, message: Some("operational".into()), latency_ms: Some(1) }
     }
+}
+
+adk_mcp_sdk::mcp_2026_server! {
+    server: CaseServer,
+    task_tools: ["add_task", "complete_task"],
+    approval_tools: ["close_case"],
+    cache_ttl_ms: 60_000,
 }

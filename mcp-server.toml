@@ -2,136 +2,136 @@ server_id = "mcp_case_management"
 display_name = "Case Management"
 version = "1.0.0"
 domain = "operations"
-sdk_version = "0.1.0"
-risk_level = "high"
+sdk_version = "0.2.0"
+risk_level = "medium"
 writes_allowed = "gated"
 transports = ["stdio"]
 credentials = []
-governance_gates = []
+governance_gates = ["mrtr_approval"]
 environments = ["development", "staging", "production"]
 
 [[tools]]
 name = "create_case"
-description = "Create a case (investigation, complaint, dispute, deviation, or incident)"
+description = "Create a case (investigation, complaint, dispute, deviation, or incident). Returns the new case id, status, SLA policy, and clocks."
 risk_class = "internal_write"
 requires_approval = false
 credential_bindings = []
 
 [[tools]]
 name = "get_case"
-description = "Get full case details including status, parties, evidence, notes, tasks, SLA, and audit trail"
+description = "Get full case details: status, parties, evidence, notes, tasks, SLA, audit trail, disposition."
 risk_class = "read_only"
 requires_approval = false
 credential_bindings = []
 
 [[tools]]
 name = "search_cases"
-description = "Search/filter cases by text, domain, type, status, assignee, or queue"
+description = "Search/filter cases by free text, domain, case_type, status, assignee, or queue. Returns ranked summaries."
 risk_class = "read_only"
 requires_approval = false
 credential_bindings = []
 
 [[tools]]
 name = "update_case"
-description = "Update case priority, severity, queue, or tags"
+description = "Update case priority, severity, queue, or tags. Appends to the audit trail."
 risk_class = "internal_write"
 requires_approval = false
 credential_bindings = []
 
 [[tools]]
 name = "transition_case"
-description = "Move a case through valid workflow states"
+description = "Move a case through the workflow (intake → triaged → investigating → pending_info/escalated → resolved → closed). Enforces valid transitions."
 risk_class = "internal_write"
 requires_approval = false
 credential_bindings = []
 
 [[tools]]
 name = "assign_case"
-description = "Assign a case to an investigator or handler"
+description = "Assign a case to an investigator/handler."
 risk_class = "internal_write"
 requires_approval = false
 credential_bindings = []
 
 [[tools]]
 name = "add_note"
-description = "Add an internal or external note to the case journal"
+description = "Add an internal or external note to the case journal."
 risk_class = "internal_write"
 requires_approval = false
 credential_bindings = []
 
 [[tools]]
 name = "add_evidence"
-description = "Attach an evidence/artifact reference to the case chain of custody"
+description = "Attach an evidence/artifact reference (stored by URI in the content store, never raw bytes/PII). Recorded in the chain of custody."
 risk_class = "internal_write"
 requires_approval = false
 credential_bindings = []
 
 [[tools]]
 name = "add_task"
-description = "Add an investigation task or checklist item"
+description = "Add an investigation task / checklist item, optionally assigned with a due window (hours)."
 risk_class = "internal_write"
 requires_approval = false
 credential_bindings = []
 
 [[tools]]
 name = "complete_task"
-description = "Mark an investigation task complete"
+description = "Mark an investigation task complete."
 risk_class = "internal_write"
 requires_approval = false
 credential_bindings = []
 
 [[tools]]
 name = "link_entity"
-description = "Link a related entity (account, transaction, meter, claim, batch, device, policy) to the case"
+description = "Link a related entity (account, transaction, meter, claim, batch, device, policy) to the case by opaque reference."
 risk_class = "internal_write"
 requires_approval = false
 credential_bindings = []
 
 [[tools]]
 name = "close_case"
-description = "Close a case with a disposition and resolution summary (legally significant)"
+description = "Close a case with a disposition and resolution summary. Blocked if open tasks remain. Gated: requires approval in production."
 risk_class = "internal_write"
 requires_approval = true
 credential_bindings = []
 
 [[tools]]
 name = "get_audit_trail"
-description = "Get the immutable audit trail (chain of custody) for a case"
+description = "Get the immutable audit trail (chain of custody) for a case."
 risk_class = "read_only"
 requires_approval = false
 credential_bindings = []
 
 [[tools]]
 name = "add_triage_rule"
-description = "Add a keyword triage rule to tune auto-classification"
+description = "Add a triage rule mapping keywords to case_type/queue/priority/severity. Tunes auto-classification per domain without code changes."
 risk_class = "internal_write"
 requires_approval = false
 credential_bindings = []
 
 [[tools]]
 name = "classify_text"
-description = "Classify free text into case_type/queue/priority/severity (advisory)"
+description = "Classify free text into a case_type/queue/priority/severity with a confidence score, using configured triage rules. Advisory — creates nothing."
 risk_class = "read_only"
 requires_approval = false
 credential_bindings = []
 
 [[tools]]
 name = "intake_case"
-description = "Intake a free-text report end-to-end: classify, deduplicate, and create or link a case"
+description = "Intake a free-text report end-to-end: classify → deduplicate against open cases → create case (or link to existing) with SLA clocks. Returns the outcome and a decision trace."
 risk_class = "internal_write"
 requires_approval = false
 credential_bindings = []
 
 [[tools]]
 name = "triage_case"
-description = "Triage a case: re-classify, check SLA risk, find related cases, recommend actions (advisory)"
+description = "Triage an existing case: re-classify from its text, check SLA breach risk, find related open cases, and recommend priority/queue actions. Advisory — does not mutate the case."
 risk_class = "read_only"
 requires_approval = false
 credential_bindings = []
 
 [[tools]]
 name = "investigate_case"
-description = "Generate a domain-appropriate investigation task plan, attach it, and advance the case to investigating"
+description = "Build an investigation plan for a case: generate a domain-appropriate task checklist, attach it to the case, and advance it to investigating. Returns the created tasks and trace."
 risk_class = "internal_write"
 requires_approval = false
 credential_bindings = []
